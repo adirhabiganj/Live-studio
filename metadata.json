@@ -1,0 +1,12 @@
+{
+  "name": "Windows Live Studio",
+  "description": "Standalone multi-camera live broadcasting studio with remote Android mobile camera companion, WebRTC signaling, multiview, scene compositor, news graphics, audio mixer, local recording, and multistreaming.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone",
+    "display-capture"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

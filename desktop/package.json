@@ -1,0 +1,48 @@
+{
+  "name": "windows-live-studio-desktop",
+  "productName": "Windows Live Studio",
+  "version": "1.0.0",
+  "description": "Standalone Windows desktop installer wrapper for Windows Live Studio",
+  "main": "main.cjs",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win nsis --x64"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.windowslivestudio.desktop",
+    "productName": "Windows Live Studio",
+    "copyright": "Copyright © 2026 Windows Live Studio",
+    "directories": {
+      "output": ".."
+    },
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "icon.png"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "Windows-Live-Studio-Setup.exe"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Windows Live Studio"
+    }
+  }
+}
