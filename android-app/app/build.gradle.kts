@@ -14,9 +14,9 @@ android {
         versionCode = 1
         versionName = "1.0.0"
 
-        // Configure your deployed Studio server URL here (or override via -PSTUDIO_URL=...)
-        val studioUrl = (project.findProperty("STUDIO_URL") as String?)
-            ?: "https://ais-pre-77iwiwj34y7c6upy3lye3l-995807478401.asia-northeast1.run.app/mobile"
+        // Optional remote Studio server URL override (e.g., -PSTUDIO_URL=https://your-server.com/mobile).
+        // Empty by default so the APK launches instantly from its bundled offline UI assets.
+        val studioUrl = (project.findProperty("STUDIO_URL") as String?) ?: ""
         buildConfigField("String", "STUDIO_MOBILE_URL", "\"$studioUrl\"")
     }
 

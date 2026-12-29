@@ -17,7 +17,21 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
+
+      - name: Install web dependencies & build Studio UI
+        run: |
+          npm install
+          npm run build
+
+      - name: Bundle built UI into desktop/dist
+        shell: pwsh
+        run: |
+          if (Test-Path "desktop/dist") { Remove-Item -Recurse -Force "desktop/dist" }
+          Copy-Item -Recurse -Force "dist" "desktop/dist"
+          if (!(Test-Path "desktop/dist/index.html")) {
+            throw "desktop/dist/index.html missing after bundling!"
+          }
 
       - name: Install desktop packager dependencies
         working-directory: desktop
@@ -46,6 +60,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install web dependencies & build Mobile Camera UI
+        run: |
+          npm install
+          npm run build
+          rm -rf android-app/app/src/main/assets/studio
+          mkdir -p android-app/app/src/main/assets/studio
+          cp -r dist/. android-app/app/src/main/assets/studio/
+          test -f android-app/app/src/main/assets/studio/index.html
 
       - uses: actions/setup-java@v4
         with:

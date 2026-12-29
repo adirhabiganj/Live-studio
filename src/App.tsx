@@ -179,23 +179,69 @@ const StudioShell: React.FC = () => {
   );
 };
 
-export default function App() {
-  const pathname = window.location.pathname.toLowerCase();
-
-  // Standalone Android Companion Camera App route
-  if (pathname === '/mobile' || pathname.startsWith('/mobile/')) {
-    return <MobileCameraApp role="mobile" />;
+class AppErrorBoundary extends React.Component<
+  { children: React.ReactNode },
+  { hasError: boolean; message: string }
+> {
+  constructor(props: { children: React.ReactNode }) {
+    super(props);
+    this.state = { hasError: false, message: '' };
   }
 
-  // Standalone Remote Guest Interview route
-  if (pathname === '/guest' || pathname.startsWith('/guest/')) {
-    return <MobileCameraApp role="guest" />;
+  static getDerivedStateFromError(error: Error) {
+    return { hasError: true, message: error?.message || 'Unexpected UI error' };
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="h-screen w-screen bg-[#0B0E14] text-[#F1F5F9] flex items-center justify-center p-6">
+          <div className="max-w-md w-full rounded-lg border border-white/10 bg-[#111622] p-6 space-y-4">
+            <h1 className="text-base font-semibold text-white">Windows Live Studio</h1>
+            <p className="text-xs text-slate-300 leading-relaxed">{this.state.message}</p>
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="px-4 py-2 rounded bg-[#3B82F6] hover:bg-[#2563EB] text-white text-xs font-medium"
+            >
+              Reload Studio
+            </button>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
+export default function App() {
+  const pathname = window.location.pathname.toLowerCase();
+  const modeParam = new URLSearchParams(window.location.search).get('mode')?.toLowerCase();
+
+  // Standalone Android Companion Camera App route (path or bundled ?mode=mobile)
+  if (pathname === '/mobile' || pathname.startsWith('/mobile/') || modeParam === 'mobile') {
+    return (
+      <AppErrorBoundary>
+        <MobileCameraApp role="mobile" />
+      </AppErrorBoundary>
+    );
+  }
+
+  // Standalone Remote Guest Interview route (path or bundled ?mode=guest)
+  if (pathname === '/guest' || pathname.startsWith('/guest/') || modeParam === 'guest') {
+    return (
+      <AppErrorBoundary>
+        <MobileCameraApp role="guest" />
+      </AppErrorBoundary>
+    );
   }
 
   // Primary Windows Live Studio Production Desktop Interface
   return (
-    <StudioProvider>
-      <StudioShell />
-    </StudioProvider>
+    <AppErrorBoundary>
+      <StudioProvider>
+        <StudioShell />
+      </StudioProvider>
+    </AppErrorBoundary>
   );
 }

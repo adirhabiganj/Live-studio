@@ -23,7 +23,8 @@
     "files": [
       "main.cjs",
       "preload.cjs",
-      "icon.png"
+      "icon.png",
+      "dist/**/*"
     ],
     "win": {
       "target": [

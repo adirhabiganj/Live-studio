@@ -1,21 +1,16 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-ROOT_DIR="$(cd "$(dirname "$0")" && pwd)"
+echo "Building Mobile Camera UI assets..."
+npm install
+npm run build
 
-echo "================================================================"
-echo " Windows Live Studio Camera - Build Real Android APK (.apk)"
-echo "================================================================"
+rm -rf android-app/app/src/main/assets/studio
+mkdir -p android-app/app/src/main/assets/studio
+cp -r dist/. android-app/app/src/main/assets/studio/
 
-if ! command -v gradle >/dev/null 2>&1; then
-  echo "[ERROR] Gradle / Android SDK not found."
-  echo "Install JDK 17 + Android SDK + Gradle, OR run the GitHub Actions workflow:"
-  echo "  .github/workflows/build-installers.yml"
-  exit 1
-fi
-
-cd "$ROOT_DIR/android-app"
-gradle assembleDebug
-
-cp -f "app/build/outputs/apk/debug/app-debug.apk" "$ROOT_DIR/Windows-Live-Studio-Camera.apk"
-echo "[SUCCESS] Created $ROOT_DIR/Windows-Live-Studio-Camera.apk"
+echo "Building Windows-Live-Studio-Camera.apk..."
+cd android-app
+gradle assembleDebug --no-daemon --stacktrace
+cp app/build/outputs/apk/debug/app-debug.apk ../Windows-Live-Studio-Camera.apk
+echo "Done! Windows-Live-Studio-Camera.apk is ready in the root directory."

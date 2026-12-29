@@ -962,13 +962,22 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       }
     };
 
+    let wsFailures = 0;
+
     const connectWs = () => {
       if (closed) return;
-      const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-      const ws = new WebSocket(`${proto}//${window.location.host}/ws/signal`);
+      let ws: WebSocket;
+      try {
+        const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+        ws = new WebSocket(`${proto}//${window.location.host}/ws/signal`);
+      } catch {
+        setSignalingConnected(false);
+        return;
+      }
       wsRef.current = ws;
 
       ws.onopen = () => {
+        wsFailures = 0;
         setSignalingConnected(true);
         ws.send(JSON.stringify({ type: 'studio:join' }));
       };
@@ -1090,7 +1099,12 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       ws.onclose = () => {
         setSignalingConnected(false);
         if (!closed) {
-          reconnectTimer = window.setTimeout(connectWs, 2500);
+          wsFailures += 1;
+          if (window.location.hostname === '127.0.0.1' && wsFailures >= 2) {
+            return;
+          }
+          const delay = Math.min(15000, 2500 * wsFailures);
+          reconnectTimer = window.setTimeout(connectWs, delay);
         }
       };
 
