@@ -2,7 +2,7 @@
 set -euo pipefail
 
 echo "Building Mobile Camera UI assets..."
-npm install
+npm install --legacy-peer-deps
 npm run build
 
 rm -rf android-app/app/src/main/assets/studio

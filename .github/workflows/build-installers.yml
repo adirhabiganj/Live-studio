@@ -21,7 +21,7 @@ jobs:
 
       - name: Install web dependencies & build Studio UI
         run: |
-          npm install
+          npm install --legacy-peer-deps
           npm run build
 
       - name: Bundle built UI into desktop/dist
@@ -67,7 +67,7 @@ jobs:
 
       - name: Install web dependencies & build Mobile Camera UI
         run: |
-          npm install
+          npm install --legacy-peer-deps
           npm run build
           rm -rf android-app/app/src/main/assets/studio
           mkdir -p android-app/app/src/main/assets/studio

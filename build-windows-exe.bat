@@ -1,7 +1,7 @@
 @echo off
 setlocal
 echo Building Windows Live Studio frontend assets...
-call npm install
+call npm install --legacy-peer-deps
 if errorlevel 1 exit /b 1
 call npm run build
 if errorlevel 1 exit /b 1
